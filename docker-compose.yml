@@ -3,24 +3,23 @@ services:
     image: dockurr/windows
     container_name: windows
     environment:
-      VERSION: "11"            # Ou "10" / "ltsc10" (mais leve) / "tiny11"
-      LANGUAGE: "Portuguese"   # Baixa e instala o Windows já em PT-BR
-      CPU_CORES: "4"           # Padrão é 2; 4 núcleos evitam engasgos
-      RAM_SIZE: "8G"           # Padrão é 4G; 8G é o ideal para Windows 11
-      DISK_SIZE: "64G"         # Aumente para "100G"+ se for instalar programas pesados
-      USERNAME: "usuario"      # Seu login no Windows
-      PASSWORD: "123"          # Sua senha (necessária para conectar via RDP)
+      VERSION: "ltsc10"        # A versão mais rápida e fluida de todas (sem bloatware/loja/Cortana)
+      LANGUAGE: "Portuguese"
+      CPU_CORES: "4"           # Se seu PC tiver 12+ threads, pode subir para "6"
+      RAM_SIZE: "8G"           # Dá folga total para o sistema rodar em cache
+      DISK_SIZE: "64G"
+      DISK_TYPE: "nvme"        # Emula um disco NVMe dentro do Windows (muito mais rápido que SATA)
+      GPU: "Y"                 # Ativa aceleração gráfica básica (se seu host Linux tiver GPU Intel/AMD)
     devices:
-      - /dev/kvm               # Obrigatório para aceleração de hardware quase nativa
+      - /dev/kvm
       - /dev/net/tun
+      - /dev/dri               # Passe a GPU integrada do host (remova esta linha se der erro ao subir)
     cap_add:
       - NET_ADMIN
     ports:
-      - 8006:8006              # Acesso via navegador (bom para acompanhar a instalação)
-      - 3389:3389/tcp          # Acesso via RDP (melhor desempenho no dia a dia)
-      - 3389:3389/udp
+      - 8006:8006
     volumes:
-      - ./windows:/storage     # Salve esta pasta obrigatoriamente em um SSD/NVMe
-      - ./compartilhada:/data  # Cria uma pasta compartilhada automática dentro do Windows
+      - ./windows:/storage     # Certifique-se de que esta pasta está em um SSD/NVMe real
+      - ./compartilhada:/data
     restart: always
-    stop_grace_period: 2m      # Evita corromper o Windows ao desligar o container
+    stop_grace_period: 2m
