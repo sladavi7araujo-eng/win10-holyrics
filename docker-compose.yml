@@ -10,6 +10,7 @@ services:
       DISK_SIZE: "64G"
       DISK_TYPE: "nvme"        # Emula um disco NVMe dentro do Windows (muito mais rápido que SATA)
       GPU: "Y"                 # Ativa aceleração gráfica básica (se seu host Linux tiver GPU Intel/AMD)
+      ARGUMENTS: "-device virtio-vga-gl -display egl-headless"
     devices:
       - /dev/kvm
       - /dev/net/tun
